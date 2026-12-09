@@ -1,4 +1,22 @@
-# Aristóteles · INDEMO (formato homologado)
+# Aristóteles · INDEMO (v4, homologado con Gestalt)
+
+Desde el 9-dic-2026 (pendiente de Deploy) este tablero es la **v4**: la página y el flujo de Manu tal como estaban el 4-dic (commit `019d449`), igual que el v4 de Gestalt, con los datos de Indemo y las iteraciones que pidió Mariano el 27-nov (Manu: aplican a todos los Aristóteles).
+
+- **Datos:** flujo n8n `aristoteles v4 - indemo (Manu 4-dic + iteraciones Mariano)` (id `UxN18pEOjDo615CR`), webhook `/webhook/GERENTE-VENTAS-INDEMO-V4`. Trae también la vista `advisors` (pestaña de la IA), así que la página ya **no** depende del flujo v2 `DIGzV82ogXDLYMlC`.
+- **Cómo se genera:** carpeta del build v4 (`clonar_v4_indemo.js` para el flujo, `html_v4_indemo.js` para esta página). Nunca se edita `index.html` a mano.
+- **Lo nuevo contra v3:**
+  1. **Llamadas por notas:** Indemo no tiene Twilio; cada nota de una asesora que habla de una llamada («t1 contactados llamada sin respuesta», «No contesta», «llamé», «buzón»…) cuenta como llamada saliente y como seguimiento. Efectiva = la nota dice que hubo plática (respondida, aceptó mi llamada…). Noviembre: 1,154 llamadas (53 efectivas); antes salía 0.
+  2. **Resumen** con semáforo y Conversión dentro del embudo arriba (base de Manu).
+  3. **Desglose por asesora** en Tiempos de respuesta y en Seguimiento en la primera semana (base de Manu).
+  4. **Seguimiento en la primera semana = 5 toques en máximo 10 días** (antes 7) y solo para la parte alta del embudo: Asignación de leads y Respondieron (y los perdidos que pasaron por ahí sin llegar a visita). Cuentan mensajes, llamadas, llamadas anotadas en notas y tareas completadas.
+  5. **Descalificados por no responder** (al final de Ejecución comercial): perdidos en el periodo con motivo «No responde» (39935828) y cuántos seguimientos recibieron antes; objetivo 5. La tarea completada también cuenta como toque.
+- **Se conserva de v3:** contacto efectivo = etapa `efectivo` del mapeo; CDMX y MTY auditados; sin «CDMX Reactivación comercial» en vivos; etiquetas de campaña de Indemo y el filtro de etiquetas del 26-nov; tarea completada = seguimiento; «Último mensaje o acción» hasta hoy (commit 1de4468); lead de prueba 25385369 fuera; sin metas; sin acceso; protocolo oculto.
+- **Mapeo de etapas al día (9-dic):** Indemo renombró «Contactados» → «Asignación de leads» y «Programa de interés» → «Respondieron», borró «Propuesta de horarios» y la vieja «Asignación de leads», y MTY tiene una etapa nueva «inscrito» (114854228, cuenta como inscrito). El generador se detiene si el mapeo pide una etapa que ya no existe.
+- **Deploy:** igual que antes (`Dockerfile` nginx no-cache, servicio EasyPanel `digital-crew/indemo-gerente-ventas`, https://indemo-aristoteles.digitalcrew.com.mx). El flujo v4 tiene que estar **activo** antes del Deploy.
+
+---
+
+## Versión v3 (19-nov al 9-dic-2026): formato homologado
 
 Desde el 19-nov-2026 este tablero es la **misma página que el Aristóteles de Digital Crew** (`josudanpa/gerente-comercial`, iterada por Manu el 18 y 19-nov:
 Loom «Homologación de reportes y KPI comerciales»), con los datos de Indemo. Pestañas: Leads recibidos · Ejecución comercial · Oportunidades · Ventas ·
