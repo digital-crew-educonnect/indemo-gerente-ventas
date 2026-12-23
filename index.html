@@ -626,7 +626,7 @@
         <div class="panel-icon" id="iconLeadsPeriodo"></div>
         <div class="panel-title"><h2>Leads recibidos de campañas por periodo</h2><p class="panel-sub">Mide que esté entrando el volumen de leads correctos.</p></div>
       </div>
-      <p class="help"><b style="color:var(--ink-soft)">Objetivo: por definir con Indemo</b><br>Cuántos leads de campañas se recibieron en el periodo, vistos de dos formas — por asesor y por embudo. Solo cuenta los leads que traen alguna etiqueta de campaña: META, INSTAGRAM / INST, formularios de Facebook (fb…), LANDING PAGE, LANDING MILÁN / MILAN, PÁGINA WEB o Form. Las dos sumas tienen que coincidir: es la misma población de leads, nada más que el desglose es distinto. Como solo cuenta leads de campaña, el total es menor que en «Tiempos de respuesta», que cuenta todos los leads que entran (también WhatsApp directo, OPENDAY, orgánicos o captura manual). «Sin asesor asignado» = leads que entraron y nadie ha tomado en Kommo. Si eliges etiquetas en los filtros, cuenta los leads de campaña que además traen alguna de ellas.</p>
+      <p class="help"><b style="color:var(--ink-soft)">Objetivo: por definir con Indemo</b><br>Cuántos leads de campañas se recibieron en el periodo, vistos de dos formas — por asesor y por embudo. Solo cuenta los leads que traen alguna etiqueta de campaña: META, INSTAGRAM / INST, formularios de Facebook (fb…), LANDING PAGE, LANDING MILÁN / MILAN, PÁGINA WEB, Form o las de WhatsApp de campaña (CDMX - WHATS - PPC, CDMX - WHATS - DIPLOMADOS, CDMX-WHATS-PPC+META, MTY - WHATSAPP - PPC). Las dos sumas tienen que coincidir: es la misma población de leads, nada más que el desglose es distinto. Como solo cuenta leads de campaña, el total es menor que en «Tiempos de respuesta», que cuenta todos los leads que entran (también WhatsApp sin etiqueta de campaña, OPENDAY, orgánicos o captura manual). «Sin asesor asignado» = leads que entraron y nadie ha tomado en Kommo. Si eliges etiquetas en los filtros, cuenta los leads que traen alguna de ellas (aunque no traigan etiqueta de campaña), igual que el resto del tablero.</p>
       <div id="leadsPeriodoStats"></div>
       <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:14px;">
         <div style="flex:1; min-width:260px;">
@@ -1001,7 +1001,9 @@ let filterBy = 'created_at';
 let calificadosMode = 'actual';
 let agentsCatalog = [];
 // Etiquetas que identifican a un lead de campaña (se comparan sin importar mayúsculas; Educonnect existe con 2 grafías).
-const ETIQUETAS_CAMPANA = ['meta', 'instagram', 'inst', 'landing page', 'landing milán', 'milan', 'página web', 'form'];   // INDEMO (+ formularios fb...)
+const ETIQUETAS_CAMPANA = ['meta', 'instagram', 'inst', 'landing page', 'landing milán', 'milan', 'página web', 'form',
+  // INDEMO dic-2026: campañas por WhatsApp (número de campañas CDMX y MTY); la carrera llega solo con PPC y Diplomados solo con DIPLOMADOS
+  'cdmx - whats - ppc', 'cdmx - whats - diplomados', 'cdmx-whats-ppc+meta', 'mty - whatsapp - ppc'];   // (+ formularios fb...)
 let tagsCampanaIds = [];
 
 els.calificadosToggle.addEventListener('click', (e) => {
@@ -1342,7 +1344,8 @@ async function cargarLeadsCampanas(filtros, desde, hasta) {
     if (!tagsCampanaIds.length) throw new Error('no se encontraron las etiquetas de campaña en el catálogo');
     const data = await callWebhook({
       type: 'leads', view: 'performance', date_from: desde, date_to: hasta, filter_by: filterBy,
-      pipeline_ids: filtros.pipelineIds, agent_ids: filtros.agentIds, tag_ids: filtros.tagIds, tag_ids_campana: tagsCampanaIds,
+      // INDEMO 22-dic: con etiquetas marcadas se cuentan exactamente esas (igual que el resto del tablero); sin etiquetas, solo las de campaña
+      pipeline_ids: filtros.pipelineIds, agent_ids: filtros.agentIds, tag_ids: filtros.tagIds, tag_ids_campana: filtros.tagIds.length ? [] : tagsCampanaIds,
     });
     const payloadLc = extractPayload(data, 'por_embudo');
     renderLeadsPorPeriodo(payloadLc);
